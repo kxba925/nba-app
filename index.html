@@ -361,7 +361,7 @@ function listHtml() {
   var h = '<div class="count">Pokazano ' + rows.length + ' z ' + (DATA ? DATA.props.length : 0) + ' typów</div>';
   h += rows.map(card).join('');
   if (!rows.length) h += '<div class="msg">Brak typów dla tych filtrów.</div>';
-  h += '<div class="note">Pasek: jaśniejszy = przedział 80%, ciemniejszy = 50%, kropka = projekcja modelu, kreska = linia. Kreska na pasku prawdopodobieństwa = próg opłacalności ' + cfg().breakeven + '%. Dotknij nagłówka karty, by zobaczyć szczegóły; zmień linię, a model przeliczy prawdopodobieństwo od razu.</div>';
+  h += '<div class="note">Pasek: jaśniejszy = przedział 80%, ciemniejszy = 50%, kropka = projekcja modelu, kreska = linia. Kreska na pasku prawdopodobieństwa = próg opłacalności'</div>';
   return h;
 }
 function propsView() {
