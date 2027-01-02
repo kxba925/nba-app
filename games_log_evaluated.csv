@@ -1,0 +1,4 @@
+game_date,home,away,pred_home,pred_away,pred_total,pred_margin,p_home,mkt_spread,mkt_total,p_over,p_cover_home,hca,min_games,margin_sd,total_sd,act_home,act_away,act_total,act_margin
+2026-12-31,Washington Wizards,Toronto Raptors,110.94,109.2,220.14,1.74,0.5557,7.5,218.5,0.5359988042655099,0.771107223100775,2.5,33,12.45,18.12,100.0,113.0,213.0,-13.0
+2026-12-31,New Orleans Pelicans,Detroit Pistons,103.74,112.96,216.7,-9.23,0.2293,10.5,217.5,0.4824421237246256,0.5407471358759973,2.5,33,12.45,18.12,97.0,115.0,212.0,-18.0
+2026-12-31,Boston Celtics,Chicago Bulls,116.52,105.8,222.32,10.72,0.8055,-12.5,226.5,0.4086825484460665,0.443290732634744,2.5,33,12.45,18.12,115.0,100.0,215.0,15.0
