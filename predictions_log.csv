@@ -4,7 +4,7 @@ game_date,player,team,opponent,stat,line,proj_final,proj_base,unified_adj,proj_m
 2026-12-31,Jayson Tatum,Boston Celtics,Chicago Bulls,PTS,27.5,26.72,25.95,1.0297,33.9,43.1,LEAN UNDER,1.0,1,31,possession,26.72,58.24
 2026-12-31,Jayson Tatum,Boston Celtics,Chicago Bulls,AST,6.5,7.43,6.95,1.0696,33.9,59.6,LEAN OVER,1.0,1,31,possession,7.43,8.725
 2026-12-31,Jayson Tatum,Boston Celtics,Chicago Bulls,REB,7.5,6.2,6.18,1.0032,33.9,29.8,STRONG UNDER,1.0,1,31,possession,6.203,8.125
-2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,PTS,30.5,31.53,29.73,1.0605,29.9,50.3,NEUTRAL,1.0,1,33,possession,31.531,105.35
-2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,REB,11.5,12.75,11.96,1.066,29.9,60.3,LEAN OVER,1.0,1,33,possession,12.751,15.653
-2027-01-01,Dylan Harper,San Antonio Spurs,Washington Wizards,PTS,21.5,19.58,18.64,1.0506,31.1,36.0,LEAN UNDER,1.0,1,29,possession,19.583,51.986
-2027-01-01,Trae Young,Washington Wizards,San Antonio Spurs,PTS,18.5,15.12,17.05,0.8866,32.7,27.3,STRONG UNDER,1.042,0,34,possession,15.121,43.375
+2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,PTS,30.5,31.66,29.73,1.0647,29.9,50.9,NEUTRAL,1.0,1,33,possession,31.657,105.43
+2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,REB,11.5,12.82,11.96,1.0717,29.9,60.9,LEAN OVER,1.0,1,33,possession,12.82,15.746
+2027-01-01,Dylan Harper,San Antonio Spurs,Washington Wizards,PTS,21.5,19.69,18.64,1.0562,31.1,36.5,LEAN UNDER,1.0,1,29,possession,19.687,52.027
+2027-01-01,Trae Young,Washington Wizards,San Antonio Spurs,PTS,18.5,15.18,17.05,0.89,32.7,27.6,STRONG UNDER,1.042,0,34,possession,15.179,43.392
