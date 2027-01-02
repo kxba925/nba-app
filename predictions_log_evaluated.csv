@@ -1,0 +1,6 @@
+game_date,player,team,opponent,stat,line,proj_final,proj_base,unified_adj,proj_min,over_prob,verdict,injury_mult,b2b,games_used,ratings_mode,dist_mu,dist_var,actual,actual_date,outcome
+2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,PTS,30.5,31.66,29.73,1.0647,29.9,50.9,NEUTRAL,1.0,1,33,possession,31.657,105.43,24.0,2027-01-01,UNDER
+2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,REB,11.5,12.82,11.96,1.0717,29.9,60.9,LEAN OVER,1.0,1,33,possession,12.82,15.746,10.0,2027-01-01,UNDER
+2027-01-01,Dylan Harper,San Antonio Spurs,Washington Wizards,PTS,21.5,19.69,18.64,1.0562,31.1,36.5,LEAN UNDER,1.0,1,29,possession,19.687,52.027,21.0,2027-01-01,UNDER
+2027-01-01,Trae Young,Washington Wizards,San Antonio Spurs,PTS,18.5,15.18,17.05,0.89,32.7,27.6,STRONG UNDER,1.042,0,34,possession,15.179,43.392,14.0,2027-01-01,UNDER
+2027-01-01,Victor Wembanyama,San Antonio Spurs,Washington Wizards,AST,67.5,2.83,2.72,1.0404,29.9,5.0,STRONG UNDER,1.0,1,33,possession,2.83,3.25,1.0,2027-01-01,UNDER
