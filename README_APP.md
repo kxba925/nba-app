@@ -12,6 +12,7 @@ NBA_DAILY.py ─► puller ─► predyktor ─► app/slate.json ─► (hostin
 - **Typy** – karty zawodników: linia z przyciskami −/+ (albo wpisz własną), projekcja modelu, prawdopodobieństwo over, werdykt i pasek zakresu (przedział 80% i 50%). Po zmianie linii prawdopodobieństwo przelicza się od razu tym samym wzorem co w predyktorze (rozkład ujemny dwumianowy). Filtry: statystyka, tylko z przewagą, tylko mocne, OVER/UNDER, wyszukiwarka, sortowanie. Dotknięcie nagłówka karty pokazuje mnożniki i szczegóły.
 - **Mecze** – przewidywany wynik, suma, zwycięzca i prawdopodobieństwo. Wpisz spread (gospodarzy) i total z rynku, a aplikacja pokaże przewagę z ostrzeżeniem ⚠ przy dużej różnicy.
 - **Wyniki** – trafione typy, jednostki przy −110, błąd projekcji, kalibracja i ostatnie typy (pojawiają się, gdy mecze trafią do bazy).
+- **CSV** – interaktywny kreator zakładki z podpowiedziami zawodników z aktualnego slate'u i listą drużyn; wybór meczu uzupełnia przeciwnika, HOME/AWAY, spread drużyny zawodnika, total i datę. Wpisy można edytować, usuwać i eksportować do `nba_player_props.csv`.
 - **Info** – wiek danych, ostrzeżenia modelu, adres pliku z danymi, reset linii.
 
 Linie, które zmienisz, zapisują się tylko na tym telefonie i **kasują się same przy nowej dacie slate'u**.
@@ -47,7 +48,7 @@ Przed drugim uruchomieniem odśwież `nba-injury-report.csv`.
 - **Linux / macOS:** `0 9,23 * * * cd /sciezka && python3 NBA_DAILY.py --push >> daily.log 2>&1`
 
 ## Plik wejściowy `daily_bets.csv`
-Kolumny: `player, stat, line, opponent, location, spread, total, date` (stat: PTS, REB, AST, PRA, TO). Dodatkowe kolumny (np. `line_source`) są ignorowane. `date` w formacie `RRRR-MM-DD` (albo `dd.mm.rrrr`). Spread to spread **drużyny zawodnika** (minus = faworyt).
+Kolumny eksportu CSV: `player,stat,line,opponent,location,spread,total,date` (stat: PTS, REB, AST, PRA, TO). Dodatkowe kolumny (np. `line_source`) są ignorowane. `date` w formacie `RRRR-MM-DD` (albo `dd.mm.rrrr`). Spread to spread **drużyny zawodnika** (minus = faworyt).
 
 ## Ograniczenia – warto wiedzieć
 - **Dokładność modelu jest skromna.** Backtest daje kilka procent lepszy wynik niż średnia sezonowa na próbie kilkuset gier. Aplikacja ładnie pokazuje te same liczby; sama przewagi nie tworzy. Oceniaj na setkach typów (zakładka Wyniki).

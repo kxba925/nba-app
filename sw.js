@@ -1,5 +1,5 @@
 /* Service worker: the app shell works offline; slate.json is network-first with the last copy as fallback. */
-const CACHE = 'nba-model-v1';
+const CACHE = 'nba-model-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

@@ -90,6 +90,18 @@ button.act.sec{background:var(--neubg);color:var(--ink)}
 .srcin{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:14px system-ui,sans-serif}
 ul.warns{margin:0;padding-left:18px;font-size:12px;color:var(--mut)}
 svg.chart{width:100%;height:auto;display:block}
+
+.csvlabel{display:block;font-size:12px;color:var(--mut);font-weight:700;margin:10px 0 4px}
+.csvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.csvgrid label{font-size:12px;color:var(--mut);font-weight:700;min-width:0}
+.csvgrid .srcin{display:block;margin-top:4px;min-width:0}
+.csvgrid .wide{grid-column:1/-1}
+.csvrow{padding:10px 0;border-top:1px solid var(--line)}
+.csvrowtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.csvrowactions{display:flex;gap:7px;margin-top:8px}
+button.mini{border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--bg);color:var(--ink);font:600 12px system-ui,sans-serif}
+button.mini.danger{color:var(--under)}
+button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -153,6 +165,130 @@ function classify(over, c) {
 function strength(p) { var m = Math.max(p, 1 - p) * 100 - cfg().breakeven; return m >= cfg().strong_margin ? 'MOCNE' : (m >= cfg().lean_margin ? 'LEKKIE' : ''); }
 var VCLS = {'STRONG OVER': 'so', 'LEAN OVER': 'lo', 'NEUTRAL': 'n', 'LEAN UNDER': 'lu', 'STRONG UNDER': 'su'};
 var VPL = {'STRONG OVER': 'MOCNE OVER', 'LEAN OVER': 'OVER', 'NEUTRAL': 'BRAK PRZEWAGI', 'LEAN UNDER': 'UNDER', 'STRONG UNDER': 'MOCNE UNDER'};
+
+/* ---------- player props CSV builder ---------- */
+var csvRows = load('nba_csv_rows', []);
+var csvEditing = -1;
+var CSV_TEAMS = ['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
+var CSV_STATS = ['PTS','REB','AST','PRA','3PM','STL','BLK','TO','PR','PA','RA'];
+function csvDate(d) {
+  if (!d) return '';
+  var a = String(d).split('-');
+  return a.length === 3 ? (parseInt(a[1],10) + '/' + parseInt(a[2],10) + '/' + a[0]) : d;
+}
+function csvDateISO(d) {
+  if (!d) return '';
+  if (/^\d{4}-\d\d-\d\d$/.test(d)) return d;
+  var m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? m[3] + '-' + ('0'+m[1]).slice(-2) + '-' + ('0'+m[2]).slice(-2) : '';
+}
+function csvQuote(v) {
+  var s = String(v === undefined || v === null ? '' : v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvText() {
+  var head = ['player','stat','line','opponent','location','spread','total','date'];
+  return [head.join(',' )].concat(csvRows.map(function (r) {
+    return head.map(function (k) { return csvQuote(r[k]); }).join(',');
+  })).join('\r\n');
+}
+function csvSave() { save('nba_csv_rows', csvRows); }
+function csvPlayers() {
+  var a = (DATA && DATA.props || []).map(function (p) { return p.player; });
+  return Array.from(new Set(a)).sort();
+}
+function csvSelectedGame() {
+  var el = $('csvgame');
+  if (!el || el.value === '') return null;
+  var i = parseInt(el.value, 10);
+  return DATA && DATA.games && DATA.games[i] ? DATA.games[i] : null;
+}
+function csvFillGame() {
+  var g = csvSelectedGame(), player = $('csvplayer') ? $('csvplayer').value.trim() : '';
+  if (!g) return;
+  var p = (DATA.props || []).filter(function (x) { return x.player.toLowerCase() === player.toLowerCase(); })[0];
+  var team = p && p.team ? p.team : '';
+  var home = g.home || '', away = g.away || '';
+  var loc = team && team.toLowerCase() === home.toLowerCase() ? 'HOME' : (team && team.toLowerCase() === away.toLowerCase() ? 'AWAY' : '');
+  var opp = loc === 'HOME' ? away : (loc === 'AWAY' ? home : '');
+  if ($('csvopponent') && opp) $('csvopponent').value = opp.toUpperCase();
+  if ($('csvlocation') && loc) $('csvlocation').value = loc;
+  if ($('csvspread') && loc) {
+    var ms = g.mkt_spread;
+    $('csvspread').value = ms === null || ms === undefined || ms === '' ? '' : Number(loc === 'HOME' ? ms : -ms).toFixed(1);
+  }
+  if ($('csvtotal')) $('csvtotal').value = g.mkt_total !== null && g.mkt_total !== undefined ? Number(g.mkt_total).toFixed(1) : (g.total !== undefined ? Number(g.total).toFixed(1) : '');
+  if ($('csvdate')) $('csvdate').value = csvDateISO(g.game_date || DATA.game_date);
+}
+function csvFormValues() {
+  return {
+    player: ($('csvplayer').value || '').trim(),
+    stat: $('csvstat').value,
+    line: ($('csvline').value || '').trim().replace(',', '.'),
+    opponent: ($('csvopponent').value || '').trim().toUpperCase(),
+    location: $('csvlocation').value,
+    spread: ($('csvspread').value || '').trim().replace(',', '.'),
+    total: ($('csvtotal').value || '').trim().replace(',', '.'),
+    date: csvDate($('csvdate').value)
+  };
+}
+function csvView() {
+  var players = csvPlayers();
+  var games = (DATA && DATA.games) || [];
+  var opts = '<option value="">Choose a game to autofill…</option>' + games.map(function(g,i) {
+    return '<option value="'+i+'">'+esc(g.away+' @ '+g.home+' · '+csvDate(g.game_date || DATA.game_date))+'</option>';
+  }).join('');
+  var editing = csvEditing >= 0;
+  var rows = csvRows.map(function(r,i) {
+    return '<div class="csvrow"><div class="csvrowtop"><b>'+esc(r.player)+'</b><span class="pill grey">'+esc(r.stat)+' '+esc(r.line)+'</span></div>'+
+      '<div class="sub">'+esc(r.opponent)+' · '+esc(r.location)+' · '+esc(r.date)+'</div>'+
+      '<div class="sub">Spread '+esc(r.spread)+' · Total '+esc(r.total)+'</div>'+
+      '<div class="csvrowactions"><button class="mini" data-act="csvedit" data-index="'+i+'">Edit</button><button class="mini danger" data-act="csvdel" data-index="'+i+'">Delete</button></div></div>';
+  }).join('');
+  var html = '<section class="box"><h3>New player prop</h3>'+
+    '<label class="csvlabel">Player name</label><input class="srcin" id="csvplayer" list="csvplayerlist" placeholder="Start typing a player…" autocomplete="off">'+
+    '<datalist id="csvplayerlist">'+players.map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist>'+
+    '<label class="csvlabel">Game (optional – autofills matchup details)</label><select class="srcin" id="csvgame" data-act="csvgame">'+opts+'</select>'+
+    '<div class="csvgrid"><label>Stat<select class="srcin" id="csvstat">'+CSV_STATS.map(function(v){return '<option>'+v+'</option>';}).join('')+'</select></label>'+
+    '<label>Line<input class="srcin" id="csvline" inputmode="decimal" placeholder="30.5"></label>'+
+    '<label class="wide">Opponent<input class="srcin" id="csvopponent" list="csvteamlist" placeholder="WASHINGTON WIZARDS" autocomplete="off"></label>'+
+    '<label>Location<select class="srcin" id="csvlocation"><option>HOME</option><option>AWAY</option></select></label>'+
+    '<label>Player team spread<input class="srcin" id="csvspread" inputmode="decimal" placeholder="-11.5"></label>'+
+    '<label>Game total<input class="srcin" id="csvtotal" inputmode="decimal" placeholder="216.5"></label>'+
+    '<label>Date<input class="srcin" id="csvdate" type="date" value="'+(DATA && DATA.game_date ? csvDateISO(DATA.game_date) : '')+'"></label></div>'+
+    '<datalist id="csvteamlist">'+CSV_TEAMS.map(function(t){return '<option value="'+esc(t.toUpperCase())+'">';}).join('')+'</datalist>'+
+    '<button class="act" data-act="csvadd">'+(editing?'Update prop':'Add prop to CSV')+'</button>'+
+    (editing?'<button class="act sec" data-act="csvcancel">Cancel editing</button>':'')+
+    '<p class="note">Player suggestions are based on players in the currently loaded NBA slate. Choose a game to autofill opponent, location, spread and total when those details are available. Market values can be edited manually.</p></section>'+
+    '<section class="box"><div class="row"><h3>Saved props ('+csvRows.length+')</h3><button class="mini danger" data-act="csvclear">Clear all</button></div>'+
+    (rows || '<p class="note">No props yet. Add your first player prop above.</p>')+
+    '<button class="act" data-act="csvdownload" '+(csvRows.length?'':'disabled')+'>Download CSV</button>'+
+    '<button class="act sec" data-act="csvcopy" '+(csvRows.length?'':'disabled')+'>Copy CSV</button>'+
+    '<p class="note">CSV columns: player,stat,line,opponent,location,spread,total,date. Your entries are saved locally on this device.</p></section>';
+  return html;
+}
+function csvResetForm() {
+  csvEditing = -1;
+  var t = $('csvgame'); if (t) t.value = '';
+  ['csvplayer','csvline','csvopponent','csvspread','csvtotal'].forEach(function(id){if($(id)) $(id).value='';});
+  if ($('csvstat')) $('csvstat').value='PTS';
+  if ($('csvlocation')) $('csvlocation').value='HOME';
+  if ($('csvdate')) $('csvdate').value = DATA && DATA.game_date ? csvDateISO(DATA.game_date) : '';
+}
+function csvDownload() {
+  var blob = new Blob(['\ufeff' + csvText()], {type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'nba_player_props.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function csvAdd() {
+  var r = csvFormValues();
+  if (!r.player || !r.line || !r.opponent || !r.spread || !r.total || !r.date || isNaN(Number(r.line)) || isNaN(Number(r.spread)) || isNaN(Number(r.total))) {
+    state.msg = 'Complete player, line, opponent, spread, total and date with valid numbers.'; render(true); return;
+  }
+  if (csvEditing >= 0) csvRows[csvEditing] = r; else csvRows.push(r);
+  csvSave(); csvEditing = -1; state.msg = 'Prop saved to your CSV list.'; render(true);
+}
 
 /* ---------- props ---------- */
 function enrich(p) {
@@ -342,12 +478,12 @@ function staleBanner() {
 function render(keepScroll) {
   var y = (typeof window !== 'undefined' && window.scrollY) || 0;
   $('top').innerHTML = '<h1>NBA Prop Model</h1><div class="meta">' + (DATA ? 'Slate ' + esc(DATA.game_date) + ' · dane do ' + esc(DATA.data_through) + ' · ' + esc(ageText()) : 'ładowanie…') + '</div>';
-  $('tabs').innerHTML = [['props', 'Typy'], ['games', 'Mecze'], ['results', 'Wyniki'], ['info', 'Info']].map(function (t) { return '<button class="' + (state.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  $('tabs').innerHTML = [['props', 'Typy'], ['games', 'Mecze'], ['csv', 'CSV'], ['results', 'Wyniki'], ['info', 'Info']].map(function (t) { return '<button class="' + (state.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   var h = state.msg ? '<div class="msg">' + esc(state.msg) + '</div>' : '';
   if (!DATA) h += '<div class="msg">Wczytuję dane…</div>';
   else {
     h += staleBanner();
-    h += state.tab === 'props' ? propsView() : state.tab === 'games' ? gamesView() : state.tab === 'results' ? resultsView() : infoView();
+    h += state.tab === 'props' ? propsView() : state.tab === 'games' ? gamesView() : state.tab === 'csv' ? csvView() : state.tab === 'results' ? resultsView() : infoView();
   }
   $('view').innerHTML = h;
   if (keepScroll && typeof window !== 'undefined') window.scrollTo(0, y);
@@ -388,6 +524,23 @@ document.addEventListener('click', function (e) {
   else if (a === 'refresh') loadData();
   else if (a === 'clearlines') { userLines = {}; save('nba_lines', userLines); render(true); }
   else if (a === 'savesrc') { src = ($('srcin').value || 'slate.json').trim(); save('nba_src', src); loadData(); }
+  else if (a === 'csvadd') csvAdd();
+  else if (a === 'csvdel') { csvRows.splice(parseInt(el.getAttribute('data-index'),10),1); csvSave(); render(true); }
+  else if (a === 'csvedit') {
+    csvEditing = parseInt(el.getAttribute('data-index'),10); var r = csvRows[csvEditing]; render(true);
+    $('csvplayer').value=r.player; $('csvstat').value=r.stat; $('csvline').value=r.line;
+    $('csvopponent').value=r.opponent; $('csvlocation').value=r.location;
+    $('csvspread').value=r.spread; $('csvtotal').value=r.total; $('csvdate').value=csvDateISO(r.date);
+    window.scrollTo(0,0);
+  }
+  else if (a === 'csvcancel') { csvResetForm(); render(true); }
+  else if (a === 'csvclear') { if (confirm('Delete all saved props?')) { csvRows=[]; csvSave(); csvResetForm(); render(true); } }
+  else if (a === 'csvdownload') csvDownload();
+  else if (a === 'csvcopy') {
+    var text = csvText();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){state.msg='CSV copied to clipboard.';render(true);}).catch(function(){state.msg='Clipboard access unavailable. Use Download CSV.';render(true);});
+    else { state.msg='Clipboard access unavailable. Use Download CSV.'; render(true); }
+  }
 });
 document.addEventListener('change', function (e) {
   var el = e.target, a = el.getAttribute ? el.getAttribute('data-act') : null;
@@ -395,6 +548,8 @@ document.addEventListener('change', function (e) {
   if (a === 'setline') { var v = parseFloat(String(el.value).replace(',', '.')); if (!isNaN(v) && v >= 0) setLine(el.getAttribute('data-key'), v); }
   else if (a === 'flt') { state.flt = el.value; render(true); }
   else if (a === 'sort') { state.sort = el.value; render(true); }
+  else if (a === 'csvgame') csvFillGame();
+  else if (a === 'csvplayer') { if ($('csvgame') && $('csvgame').value !== '') csvFillGame(); }
   else if (a === 'mkt') {
     var key = el.getAttribute('data-key'), f = el.getAttribute('data-f'), val = String(el.value).replace(',', '.').trim();
     userMkt[key] = userMkt[key] || {};
